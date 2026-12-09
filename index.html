@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for responsive layout across mobile, tablet, and desktop -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Lokkhi Ritu Alom 💛</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for gentle synthesized music-box melody & soft chimes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts: Inter, Hind Siliguri (for Bengali), and Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-cream: #FCF9F5;
+      --card-surface: #FFFFFF;
+      --rose-soft: #E8A598;
+      --rose-deep: #B86B5E;
+      --sage-soft: #9CAF9E;
+      --gold-warm: #E6C253;
+      --text-main: #3A332F;
+      --text-muted: #786D67;
+    }
+
+    body {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-warm {
+      font-family: 'Cormorant Garamond', 'Hind Siliguri', serif;
+    }
+
+    .font-bn {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+
+    /* Fullscreen ambient floating petals canvas */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Fullscreen celebration confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Smooth section entrance animation */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-in-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Flip Card Styling */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Candle Flame Flicker Animation */
+    @keyframes flicker {
+      0%, 100% {
+        transform: translateX(-50%) scale(1) rotate(-1deg);
+        opacity: 0.95;
+      }
+      25% {
+        transform: translateX(-50%) scale(1.05, 0.96) rotate(1.5deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translateX(-50%) scale(0.96, 1.04) rotate(-1.5deg);
+        opacity: 0.9;
+      }
+      75% {
+        transform: translateX(-50%) scale(1.03, 0.98) rotate(1deg);
+        opacity: 1;
+      }
+    }
+
+    .candle-flame {
+      animation: flicker 1.6s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    /* Rising Smoke Animation when Candle is Blown */
+    @keyframes smokeRise {
+      0% {
+        opacity: 0.7;
+        transform: translate(-50%, 0) scale(0.75);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-45%, -36px) scale(1.55);
+      }
+    }
+
+    .candle-smoke {
+      animation: smokeRise 1.8s ease-out forwards;
+    }
+
+    /* Soft Pulse on Opening Button */
+    @keyframes softPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(230, 194, 83, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 12px rgba(230, 194, 83, 0);
+      }
+    }
+
+    .pulse-soft {
+      animation: softPulse 2.8s infinite ease-in-out;
+    }
+
+    /* Animated Route Line between Dhaka and Rangpur */
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .route-line {
+      stroke-dasharray: 4 4;
+      animation: dashMove 1.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-[#E6C253]/35 selection:text-[#3A332F]">
+
+  <!-- Ambient Floating Petals Canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Celebration Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       1. OPENING ENVELOPE / SURPRISE SCREEN
+       ===================================================================== -->
+  <section
+    id="intro-screen"
+    class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-12 text-center transition-opacity duration-700"
+  >
+    <div class="w-full max-w-md bg-white/90 backdrop-blur-sm border border-[#E6C253]/35 rounded-3xl p-7 sm:p-10 shadow-[0_12px_40px_rgba(58,51,47,0.06)]">
+      <!-- Date Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FCF9F5] border border-[#E6C253]/40 text-xs font-medium tracking-wide text-[#786D67] mb-6">
+        <span class="w-2 h-2 rounded-full bg-[#E6C253]"></span>
+        <span id="intro-date">10th December</span>
+      </div>
+
+      <!-- Minimalist Yellow Rose & Envelope Emblem -->
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-[#FFF8DC] to-[#FBF0EC] border border-[#E6C253]/40 flex items-center justify-center text-3xl shadow-xs">
+        💛
+      </div>
+
+      <h1 class="font-serif-warm text-3xl sm:text-4xl font-semibold text-[#3A332F] leading-snug mb-2">
+        A Little Birthday Note
+      </h1>
+
+      <p class="font-bn text-sm sm:text-base text-[#786D67] leading-relaxed mb-7">
+        ঢাকা থেকে রংপুরের দূরত্বে পাঠানো ছোট্ট একটা জন্মদিনের সারপ্রাইজ।
+      </p>
+
+      <button
+        id="open-surprise-btn"
+        type="button"
+        class="pulse-soft w-full px-6 py-3.5 rounded-full bg-[#B86B5E] hover:bg-[#a65c50] active:scale-[0.98] text-white font-medium text-sm sm:text-base tracking-wide transition-all duration-200 shadow-md cursor-pointer"
+      >
+        Tap to Open Your Birthday Surprise, Ritu
+      </button>
+
+      <p class="mt-4 text-[11px] text-[#786D67]/75 font-bn">
+        (সাউন্ড অন রাখলে ছোট্ট একটা সুর শুনতে পাবে)
+      </p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. MAIN BIRTHDAY SURPRISE CONTENT
+       ===================================================================== -->
+  <main id="main-content" class="hidden relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-8 pt-10 pb-20 space-y-12">
+
+    <!-- Distance Bridge Header (Dhaka -> Rangpur) -->
+    <header class="fade-in-up text-center space-y-4">
+      <div class="inline-flex items-center justify-center gap-3 px-4 py-2 rounded-full bg-white/90 border border-[#E6C253]/35 shadow-sm text-xs sm:text-sm text-[#786D67]">
+        <span class="font-medium text-[#3A332F]" id="city-from">Dhaka</span>
+        <svg class="w-16 h-4 text-[#B86B5E]" viewBox="0 0 80 16" fill="none" aria-hidden="true">
+          <path d="M2 8 Q 40 1, 78 8" stroke="currentColor" stroke-width="1.5" class="route-line" />
+          <circle cx="2" cy="8" r="2.5" fill="#9CAF9E" />
+          <circle cx="78" cy="8" r="2.5" fill="#E6C253" />
+        </svg>
+        <span class="font-medium text-[#3A332F]" id="city-to">Rangpur</span>
+      </div>
+
+      <h2 id="main-heading" class="font-serif-warm text-3xl sm:text-5xl font-semibold text-[#3A332F] tracking-tight leading-tight">
+        Happy Birthday, Lokkhi Ritu Alom 💛
+      </h2>
+
+      <p id="sub-heading" class="text-sm sm:text-base text-[#786D67] max-w-md mx-auto">
+        10th December
+      </p>
+    </header>
+
+    <!-- Heartfelt Birthday Letter Section -->
+    <section
+      aria-label="Birthday Letter"
+      class="fade-in-up bg-white/90 backdrop-blur-sm border border-[#E6C253]/35 rounded-3xl p-6 sm:p-9 shadow-[0_10px_35px_rgba(58,51,47,0.04)] relative overflow-hidden"
+    >
+      <!-- Soft corner accent -->
+      <div
+        class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-[#E6C253]/25 to-transparent rounded-bl-full pointer-events-none"
+        aria-hidden="true"
+      ></div>
+
+      <div class="flex items-center justify-between gap-3 border-b border-[#E8A598]/20 pb-4 mb-6">
+        <span class="font-bn text-base sm:text-xl font-semibold text-[#B86B5E]" id="letter-greeting">
+          Happy Birthday, Lokkhi Ritu Alom 💛
+        </span>
+        <span class="text-xs text-[#786D67] bg-[#FCF9F5] px-3 py-1 rounded-full border border-[#E6C253]/35 shrink-0 font-bn">
+          ১০ই ডিসেম্বর
+        </span>
+      </div>
+
+      <!-- Letter Body Paragraphs -->
+      <div id="letter-body" class="font-bn space-y-4 text-[15px] sm:text-base leading-[1.85] text-[#3A332F]/90">
+        <!-- Populated smoothly via JavaScript -->
+      </div>
+
+      <!-- Signature Footer inside Letter -->
+      <div class="mt-7 pt-5 border-t border-[#E8A598]/15 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-[#9CAF9E]">
+          <span class="w-2 h-2 rounded-full bg-[#E6C253]"></span>
+          <span>Yellow rose &amp; warm wishes 💛</span>
+        </div>
+        <p id="letter-signature" class="font-serif-warm italic text-lg text-[#B86B5E]">
+          — Dipto
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Flip Gift Cards Section -->
+    <section aria-label="Virtual Gift Cards" class="fade-in-up space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="text-xs uppercase tracking-widest text-[#C9A66B] font-medium">Tap each gift card to open</span>
+        <h3 class="font-bn text-2xl sm:text-3xl font-semibold text-[#3A332F]">
+          তোমার জন্য ছোট্ট কিছু Gift 🎁
+        </h3>
+        <p class="font-bn text-xs sm:text-sm text-[#786D67]">
+          একটা একটা করে কার্ডগুলোতে ট্যাপ করে দেখো
+        </p>
+      </div>
+
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Gift cards rendered via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Virtual Birthday Cake Section -->
+    <section
+      aria-label="Virtual Birthday Cake"
+      class="fade-in-up bg-white/90 backdrop-blur-sm border border-[#E8A598]/30 rounded-3xl p-7 sm:p-10 text-center shadow-[0_10px_35px_rgba(58,51,47,0.04)] space-y-6"
+    >
+      <div class="space-y-1.5">
+        <span class="text-xs uppercase tracking-widest text-[#C9A66B] font-medium">Make a Wish</span>
+        <h3 class="font-bn text-2xl sm:text-3xl font-semibold text-[#3A332F]">
+          শুভ জন্মদিন রিতু
+        </h3>
+        <p id="cake-instruction" class="font-bn text-sm text-[#786D67]">
+          মনে মনে সুন্দর একটা উইশ ঠিক করে মোমবাতিটা নিভিয়ে দাও
+        </p>
+      </div>
+
+      <!-- Illustrated Cake & Interactive Candle -->
+      <div class="relative w-56 h-52 mx-auto flex flex-col items-center justify-end select-none pt-8">
+        <!-- Candle & Flame -->
+        <div
+          id="candle-wrapper"
+          role="button"
+          tabindex="0"
+          aria-label="Blow out the birthday candle"
+          class="relative flex flex-col items-center z-10 cursor-pointer focus:outline-none"
+        >
+          <!-- Warm Glow around Flame -->
+          <div
+            id="flame-glow"
+            class="absolute -top-9 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-[#E6C253]/30 blur-md transition-opacity duration-500"
+          ></div>
+
+          <!-- Flame SVG -->
+          <svg id="candle-flame" class="candle-flame absolute -top-8 left-1/2 w-6 h-8" viewBox="0 0 24 32" fill="none" aria-hidden="true">
+            <path
+              d="M12 2C12 2 5 11.5 5 18.5C5 22.6421 8.13401 26 12 26C15.866 26 19 22.6421 19 18.5C19 11.5 12 2 12 2Z"
+              fill="#F5B041"
+            />
+            <path
+              d="M12 9C12 9 8.5 14.5 8.5 18.5C8.5 20.7091 10.067 22.5 12 22.5C13.933 22.5 15.5 20.7091 15.5 18.5C15.5 14.5 12 9 12 9Z"
+              fill="#FFF3CD"
+            />
+          </svg>
+
+          <!-- Rising Smoke SVG (shown after candle is extinguished) -->
+          <svg id="candle-smoke" class="hidden absolute -top-9 left-1/2 w-6 h-10 text-[#786D67]/55" viewBox="0 0 24 40" fill="none" aria-hidden="true">
+            <path
+              d="M12 36C9 30 15 24 11 18C8 13 14 7 12 2"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <!-- Wick -->
+          <div class="w-0.5 h-2.5 bg-[#3A332F] rounded-full"></div>
+          <!-- Candle Stick -->
+          <div class="w-3.5 h-11 rounded-t-md bg-gradient-to-b from-[#FFFDFB] to-[#F3E5DC] border border-[#E8A598]/40 shadow-xs"></div>
+        </div>
+
+        <!-- Cake Top Layer -->
+        <div class="w-36 h-11 bg-[#FFF6D6] border border-[#E6C253]/45 rounded-t-2xl relative overflow-hidden -mt-0.5">
+          <div class="flex justify-around">
+            <div class="w-5 h-3.5 bg-white rounded-b-full"></div>
+            <div class="w-6 h-5 bg-white rounded-b-full"></div>
+            <div class="w-5 h-3 bg-white rounded-b-full"></div>
+            <div class="w-6 h-4.5 bg-white rounded-b-full"></div>
+            <div class="w-5 h-3.5 bg-white rounded-b-full"></div>
+          </div>
+        </div>
+
+        <!-- Cake Bottom Layer -->
+        <div class="w-48 h-14 bg-[#F3D7CE] border border-[#E8A598]/45 rounded-t-xl rounded-b-lg relative flex items-center justify-center">
+          <div class="flex gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-[#E6C253]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#9CAF9E]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#B86B5E]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#E6C253]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#9CAF9E]"></span>
+          </div>
+        </div>
+
+        <!-- Cake Plate -->
+        <div class="w-56 h-2.5 bg-[#E7DDD5] rounded-full mt-0.5 shadow-sm"></div>
+      </div>
+
+      <!-- Candle Action Button & Wish Message -->
+      <div class="space-y-4">
+        <button
+          id="blow-candle-btn"
+          type="button"
+          class="px-7 py-3 rounded-full bg-[#9CAF9E] hover:bg-[#899e8b] active:scale-[0.98] text-white font-medium text-sm sm:text-base transition-all duration-200 shadow-sm cursor-pointer"
+        >
+          ফুঁ দিয়ে মোমবাতি নেভাও ✨
+        </button>
+
+        <div id="wish-celebration" class="hidden pt-2 space-y-2 transition-all duration-500">
+          <p class="font-bn text-xl sm:text-2xl font-semibold text-[#B86B5E]">
+            তোমার সব সুন্দর ইচ্ছে পূরণ হোক, রিতু 🎂✨
+          </p>
+          <button
+            id="relight-btn"
+            type="button"
+            class="mt-2 text-xs underline text-[#786D67] hover:text-[#3A332F] cursor-pointer font-bn"
+          >
+            আবার মোমবাতি জ্বালাও
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="fade-in-up text-center pt-4 space-y-1.5">
+      <p class="text-xs sm:text-sm text-[#786D67]">
+        Happy Birthday, Ritu • 10th December
+      </p>
+      <p class="font-serif-warm italic text-base text-[#B86B5E]">
+        Dipto
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION DATA FOR RITU'S BIRTHDAY SURPRISE
+    // =========================================================================
+    const RITU_CONFIG = {
+      recipientName: "Ritu",
+      birthdayDateLabel: "10th December",
+      fromCity: "Dhaka",
+      toCity: "Rangpur",
+      senderSignature: "Dipto",
+
+      letterGreeting: "Happy Birthday, Lokkhi Ritu Alom 💛",
+      letterParagraphs: [
+        "Happy birthday Ritu, tomar birthday amar kache onak onak besi special.... Amar nijer birthday er thekeo ei din ta amar kache besi special.",
+        "Life e onak gulan birthday miss korci tomake wish korte pari nai, baki sompurno jibon jeno r miss na kori kokhono.",
+        "Onak dure achi jonno samne theke wish korte parteci na, kintu mon theke chaiteci jeno samne theke eshe shanto vabe tomar favorite yellow rose diye ekta wish korte...... 💛",
+        "Lokkhi Ritu Alom, happy birthday once again, life e onaaaak happy hou 💛"
+      ],
+
+      giftCards: [
+        {
+          tag: "Gift 01",
+          frontTitle: "Card 1",
+          emojiBadge: "🌹💛",
+          backText: "Tomar favorite yellow rose 💛",
+          isEmojiOnly: false
+        },
+        {
+          tag: "Gift 02",
+          frontTitle: "Card 2",
+          emojiBadge: "🍫🍫🍫",
+          backText: "Onaaak gulan chocolate 🍫",
+          isEmojiOnly: false
+        },
+        {
+          tag: "Gift 03",
+          frontTitle: "Card 3",
+          emojiBadge: "",
+          backText: "😏😏😏",
+          isEmojiOnly: true
+        },
+        {
+          tag: "Gift 04",
+          frontTitle: "Card 4",
+          emojiBadge: "💛✨",
+          backText: "Next time samne dekha hole ekshathe celebrate korbo, kotha dilam.",
+          isEmojiOnly: false
+        }
+      ]
+    };
+
+    // =========================================================================
+    // INITIALIZE CARDS & AMBIENT ANIMATION ON DOM READY
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        document.getElementById("intro-date").textContent = RITU_CONFIG.birthdayDateLabel;
+        document.getElementById("city-from").textContent = RITU_CONFIG.fromCity;
+        document.getElementById("city-to").textContent = RITU_CONFIG.toCity;
+        document.getElementById("main-heading").textContent = "Happy Birthday, Lokkhi Ritu Alom 💛";
+        document.getElementById("sub-heading").textContent = RITU_CONFIG.birthdayDateLabel;
+        document.getElementById("letter-greeting").textContent = RITU_CONFIG.letterGreeting;
+        document.getElementById("letter-signature").textContent = `— ${RITU_CONFIG.senderSignature}`;
+
+        renderGiftCards();
+        initAmbientPetals();
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    });
+
+    /**
+     * Renders the four interactive 3D flip gift cards inside #cards-grid.
+     */
+    function renderGiftCards() {
+      const cardsGrid = document.getElementById("cards-grid");
+      if (!cardsGrid) return;
+      cardsGrid.innerHTML = "";
+
+      RITU_CONFIG.giftCards.forEach((card) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "flip-card h-48 sm:h-52";
+        cardEl.setAttribute("role", "button");
+        cardEl.setAttribute("tabindex", "0");
+        cardEl.setAttribute("aria-label", `Open ${card.frontTitle}`);
+
+        const backInnerHTML = card.isEmojiOnly
+          ? `<div class="text-4xl sm:text-5xl tracking-wider select-none">${card.backText}</div>`
+          : `
+            <div class="space-y-2.5">
+              <div class="text-3xl sm:text-4xl leading-none">${card.emojiBadge}</div>
+              <p class="font-bn text-sm sm:text-[15px] font-medium leading-relaxed text-[#3A332F]">
+                ${card.backText}
+              </p>
+            </div>
+          `;
+
+        cardEl.innerHTML = `
+          <div class="flip-card-inner shadow-[0_6px_24px_rgba(58,51,47,0.05)]">
+            <div class="flip-card-front bg-white/95 border border-[#E6C253]/40 p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#B86B5E] bg-[#FCF9F5] px-3 py-1 rounded-full border border-[#E6C253]/35">
+                  ${card.tag}
+                </span>
+                <span class="text-xs text-[#9CAF9E]">Tap to open ↻</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <h4 class="font-serif-warm text-2xl font-semibold text-[#3A332F]">
+                  ${card.frontTitle}
+                </h4>
+                <span class="text-2xl opacity-85" aria-hidden="true">🎁</span>
+              </div>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-[#FFFDF5] to-[#FBF3EE] border border-[#E6C253]/55 p-6 flex flex-col items-center justify-center text-center">
+              ${backInnerHTML}
+            </div>
+          </div>
+        `;
+
+        const handleCardToggle = () => {
+          cardEl.classList.toggle("flipped");
+          playSoftPluck();
+        };
+
+        cardEl.addEventListener("click", handleCardToggle);
+        cardEl.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleCardToggle();
+          }
+        });
+
+        cardsGrid.appendChild(cardEl);
+      });
+    }
+
+    // =========================================================================
+    // SYNTHESIZED AUDIO WITH TONE.JS
+    // =========================================================================
+    let synth = null;
+
+    /**
+     * Initializes and unlocks the Tone.js synthesizer on user interaction.
+     */
+    async function ensureAudio() {
+      try {
+        if (typeof Tone === "undefined") return;
+        if (Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "sine" },
+            envelope: {
+              attack: 0.04,
+              decay: 0.4,
+              sustain: 0.15,
+              release: 1.4
+            },
+            volume: -14
+          }).toDestination();
+        }
+      } catch (err) {
+        // Gracefully continue if audio playback is restricted
+      }
+    }
+
+    /**
+     * Plays a soft single note when flipping a gift card or relighting the candle.
+     */
+    async function playSoftPluck() {
+      await ensureAudio();
+      if (!synth) return;
+      const notes = ["E4", "G4", "B4", "D5"];
+      const picked = notes[Math.floor(Math.random() * notes.length)];
+      synth.triggerAttackRelease(picked, "8n");
+    }
+
+    /**
+     * Plays a gentle synthesized "Happy Birthday" melody when the candle is blown out.
+     */
+    async function playBirthdayMelody() {
+      await ensureAudio();
+      if (!synth) return;
+      const now = Tone.now();
+      const melody = [
+        { note: "C4", time: 0.0, dur: "8n" },
+        { note: "C4", time: 0.3, dur: "8n" },
+        { note: "D4", time: 0.6, dur: "4n" },
+        { note: "C4", time: 1.1, dur: "4n" },
+        { note: "F4", time: 1.6, dur: "4n" },
+        { note: "E4", time: 2.1, dur: "2n" },
+        { note: "C4", time: 2.9, dur: "8n" },
+        { note: "C4", time: 3.2, dur: "8n" },
+        { note: "D4", time: 3.5, dur: "4n" },
+        { note: "C4", time: 4.0, dur: "4n" },
+        { note: "G4", time: 4.5, dur: "4n" },
+        { note: "F4", time: 5.0, dur: "2n" }
+      ];
+
+      melody.forEach((item) => {
+        synth.triggerAttackRelease(item.note, item.dur, now + item.time);
+      });
+    }
+
+    // =========================================================================
+    // OPENING SCREEN TRANSITION & LETTER PARAGRAPH REVEAL
+    // =========================================================================
+    const openBtn = document.getElementById("open-surprise-btn");
+    const introScreen = document.getElementById("intro-screen");
+    const mainContent = document.getElementById("main-content");
+
+    openBtn.addEventListener("click", async () => {
+      await ensureAudio();
+      if (synth) {
+        synth.triggerAttackRelease(["C4", "E4", "G4", "B4"], "2n");
+      }
+
+      introScreen.style.opacity = "0";
+      setTimeout(() => {
+        introScreen.classList.add("hidden");
+        mainContent.classList.remove("hidden");
+
+        const sections = document.querySelectorAll(".fade-in-up");
+        sections.forEach((sec, index) => {
+          setTimeout(() => {
+            sec.classList.add("visible");
+          }, 120 + index * 180);
+        });
+
+        revealLetterParagraphs();
+      }, 650);
+    });
+
+    /**
+     * Reveals each paragraph of the letter sequentially with a smooth fade-in.
+     */
+    function revealLetterParagraphs() {
+      const container = document.getElementById("letter-body");
+      if (!container) return;
+      container.innerHTML = "";
+
+      RITU_CONFIG.letterParagraphs.forEach((text, index) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        p.style.opacity = "0";
+        p.style.transform = "translateY(8px)";
+        p.style.transition = "opacity 0.9s ease, transform 0.9s ease";
+        container.appendChild(p);
+
+        setTimeout(() => {
+          p.style.opacity = "1";
+          p.style.transform = "translateY(0)";
+        }, 450 + index * 650);
+      });
+    }
+
+    // =========================================================================
+    // BIRTHDAY CANDLE EXTINGUISH & WISH CELEBRATION
+    // =========================================================================
+    const blowBtn = document.getElementById("blow-candle-btn");
+    const relightBtn = document.getElementById("relight-btn");
+    const candleWrapper = document.getElementById("candle-wrapper");
+    const candleFlame = document.getElementById("candle-flame");
+    const flameGlow = document.getElementById("flame-glow");
+    const candleSmoke = document.getElementById("candle-smoke");
+    const wishCelebration = document.getElementById("wish-celebration");
+    const cakeInstruction = document.getElementById("cake-instruction");
+
+    let isCandleBlown = false;
+
+    /**
+     * Extinguishes the candle flame, triggers rising smoke, plays melody, and launches confetti.
+     */
+    function blowOutCandle() {
+      if (isCandleBlown) return;
+      isCandleBlown = true;
+
+      candleFlame.classList.add("hidden");
+      flameGlow.classList.add("opacity-0");
+
+      candleSmoke.classList.remove("hidden");
+      candleSmoke.classList.remove("candle-smoke");
+      void candleSmoke.offsetWidth;
+      candleSmoke.classList.add("candle-smoke");
+
+      blowBtn.classList.add("hidden");
+      cakeInstruction.classList.add("hidden");
+      wishCelebration.classList.remove("hidden");
+
+      playBirthdayMelody();
+      launchPastelConfetti();
+    }
+
+    /**
+     * Relights the candle so the user can replay the wish animation.
+     */
+    function relightCandle() {
+      isCandleBlown = false;
+      candleFlame.classList.remove("hidden");
+      flameGlow.classList.remove("opacity-0");
+      candleSmoke.classList.add("hidden");
+      blowBtn.classList.remove("hidden");
+      cakeInstruction.classList.remove("hidden");
+      wishCelebration.classList.add("hidden");
+      playSoftPluck();
+    }
+
+    blowBtn.addEventListener("click", blowOutCandle);
+    candleWrapper.addEventListener("click", blowOutCandle);
+    candleWrapper.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        blowOutCandle();
+      }
+    });
+    relightBtn.addEventListener("click", relightCandle);
+
+    // =========================================================================
+    // AMBIENT FLOATING PETALS & PASTEL CONFETTI CANVASES
+    // =========================================================================
+    /**
+     * Starts a responsive floating petal animation across the viewport.
+     */
+    function initAmbientPetals() {
+      const canvas = document.getElementById("ambient-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const petalColors = [
+        "rgba(230, 194, 83, 0.42)",
+        "rgba(232, 165, 152, 0.35)",
+        "rgba(156, 175, 158, 0.28)"
+      ];
+
+      const petals = Array.from({ length: 24 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 2.5 + Math.random() * 4,
+        speedY: 0.25 + Math.random() * 0.45,
+        speedX: (Math.random() - 0.5) * 0.35,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        color: petalColors[Math.floor(Math.random() * petalColors.length)]
+      }));
+
+      function animatePetals() {
+        ctx.clearRect(0, 0, width, height);
+
+        petals.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.angle) * 0.2;
+          p.angle += p.spin;
+
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 12) p.x = -12;
+          if (p.x < -12) p.x = width + 12;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(animatePetals);
+      }
+
+      animatePetals();
+    }
+
+    /**
+     * Launches soft pastel and yellow-rose confetti when the candle is blown out.
+     */
+    function launchPastelConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const width = (canvas.width = window.innerWidth);
+      const height = (canvas.height = window.innerHeight);
+
+      const palette = ["#E6C253", "#F7DC6F", "#E8A598", "#B86B5E", "#9CAF9E"];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: width * 0.5 + (Math.random() - 0.5) * 150,
+        y: height * 0.55,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -5 - Math.random() * 7,
+        size: 5 + Math.random() * 5,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8,
+        alpha: 1
+      }));
+
+      let frame = 0;
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, width, height);
+        let hasActivePieces = false;
+
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.vx *= 0.99;
+          p.rotation += p.vRot;
+          if (frame > 70) p.alpha -= 0.015;
+
+          if (p.alpha > 0 && p.y < height + 24) {
+            hasActivePieces = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+
+        frame++;
+        if (hasActivePieces) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+
+      animateConfetti();
+    }
+  </script>
+</body>
+</html>
